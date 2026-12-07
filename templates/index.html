@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewordly — AI Text Humanizer</title>
+  <meta name="description" content="Rewordly rewrites AI-generated text into natural, fluent writing while keeping your original meaning intact.">
+  <meta name="theme-color" content="#F8F9FC">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="/css/style.css?v={{ asset_version }}">
+</head>
+<body data-max-words="{{ max_words }}" data-max-chars="{{ max_chars }}">
+
+  <!-- Icon sprite: referenced below with <use href="#i-…"> -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#editor">Skip to editor</a>
+
+  <!-- ============================ Navigation ============================ -->
+  <header class="nav" id="top">
+    <div class="nav__inner container">
+      <a class="brand" href="#top" aria-label="Rewordly home">
+        <span class="brand__mark"><svg class="icon"><use href="#i-wand"/></svg></span>
+        <span class="brand__text">
+          <span class="brand__name">Rewordly</span>
+          <span class="brand__tag">AI Text Humanizer</span>
+        </span>
+      </a>
+      <nav class="nav__right" aria-label="Main">
+        <a class="nav__link" href="#how-it-works">How it works</a>
+        {% if user_keys %}
+        <button type="button" class="key-btn" id="keyBtn" data-active="false"
+                aria-haspopup="dialog" aria-controls="keyDialog" title="Use your own {{ provider_name }} API key">
+          <svg class="icon"><use href="#i-key"/></svg>
+          <span class="key-btn__label" id="keyBtnLabel">Your API key</span>
+        </button>
+        {% endif %}
+        <button type="button" class="engine-status" id="engineStatus" data-state="checking"
+                aria-live="polite" title="Checking the AI engine…">
+          <span class="engine-status__dot" aria-hidden="true"></span>
+          <span class="engine-status__label" id="engineStatusLabel">Checking engine</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =============================== Hero =============================== -->
+    <section class="hero container">
+      <span class="badge"><svg class="icon"><use href="#i-sparkles"/></svg>{{ "Free Local AI Writing Tool" if is_local else "Free AI Writing Tool" }}</span>
+      <h1 class="hero__title">Make your words sound <em>human.</em></h1>
+      <p class="hero__lead">Transform AI-generated text into natural, fluent writing while keeping your original meaning intact.</p>
+    </section>
+
+    <!-- ============================== Editor ============================== -->
+    <section class="workspace container" id="editor" aria-label="Text editor">
+
+      <div class="style-picker" role="radiogroup" aria-labelledby="styleLabel">
+        <span class="style-picker__label" id="styleLabel">Writing style</span>
+        <div class="style-picker__options">
+          {% for key, style in styles.items() %}
+          <label class="style-chip">
+            <input type="radio" name="style" value="{{ key }}" data-summary="{{ style.summary }}"
+                   {% if key == default_style %}checked{% endif %}>
+            <span>{{ style.label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <span class="style-picker__hint" id="styleHint">{{ styles[default_style].summary }}</span>
+      </div>
+
+      <div class="editor-grid">
+        <!-- ---------------------- Left: original text ---------------------- -->
+        <div class="editor-col">
+          <article class="card card--input" id="inputCard" data-limit="ok">
+            <header class="card__head">
+              <div>
+                <h2 class="card__title">Original Text</h2>
+                <p class="card__desc">Paste your text here.</p>
+              </div>
+              <div class="card__actions">
+                <button type="button" class="icon-btn" id="pasteBtn" title="Paste from clipboard">
+                  <svg class="icon"><use href="#i-paste"/></svg><span>Paste</span>
+                </button>
+                <button type="button" class="icon-btn" id="copyInputBtn" title="Copy original text" disabled>
+                  <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+                </button>
+                <button type="button" class="icon-btn icon-btn--danger" id="clearBtn" title="Clear text" disabled>
+                  <svg class="icon"><use href="#i-trash"/></svg><span>Clear</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="card__body">
+              <label for="inputText" class="visually-hidden">Original text</label>
+              <textarea id="inputText" class="editor" spellcheck="true"
+                        placeholder="Paste your AI-generated text here and let Rewordly make it sound more natural..."
+                        aria-describedby="wordStatus limitMessage"></textarea>
+            </div>
+
+            <footer class="card__foot">
+              <div class="meter" aria-hidden="true"><span class="meter__fill" id="meterFill"></span></div>
+              <div class="counts">
+                <span class="counts__main" id="wordStatus"><strong id="wordCount">0</strong> / {{ "{:,}".format(max_words) }} words</span>
+                <span class="counts__sep" aria-hidden="true">·</span>
+                <span id="charCount">0 characters</span>
+                <span class="counts__remaining" id="remaining">{{ "{:,}".format(max_words) }} words remaining</span>
+              </div>
+              <p class="limit-message" id="limitMessage" role="status" aria-live="polite"></p>
+            </footer>
+          </article>
+
+          <button type="button" class="cta" id="humanizeBtn" disabled>
+            <span class="cta__content">
+              <svg class="icon cta__icon"><use href="#i-wand"/></svg>
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="cta__label" id="humanizeLabel">Humanize My Text</span>
+            </span>
+            <kbd class="cta__kbd" aria-hidden="true">Ctrl ↵</kbd>
+          </button>
+        </div>
+
+        <!-- --------------------- Right: humanized result -------------------- -->
+        <article class="card card--output" id="outputCard" data-state="empty" aria-busy="false">
+          <header class="card__head">
+            <div>
+              <h2 class="card__title">Humanized Result <span class="style-tag" id="resultStyle" hidden></span></h2>
+              <p class="card__desc">Edit freely before you copy it.</p>
+            </div>
+            <div class="card__actions">
+              <button type="button" class="icon-btn" id="regenerateBtn" title="Rewrite again with a fresh take" hidden>
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Regenerate</span>
+              </button>
+              <button type="button" class="icon-btn" id="downloadBtn" title="Download as .txt" disabled>
+                <svg class="icon"><use href="#i-download"/></svg><span>Download</span>
+              </button>
+              <button type="button" class="icon-btn icon-btn--primary" id="copyOutputBtn" title="Copy result" disabled>
+                <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="card__body">
+            <div class="output-banner" id="outputBanner" role="alert" hidden>
+              <svg class="icon"><use href="#i-alert"/></svg>
+              <span id="outputBannerText"></span>
+              <button type="button" class="output-banner__close" id="bannerClose" aria-label="Dismiss message">
+                <svg class="icon"><use href="#i-x"/></svg>
+              </button>
+            </div>
+
+            <label for="outputText" class="visually-hidden">Humanized result</label>
+            <textarea id="outputText" class="editor editor--output" spellcheck="true"></textarea>
+
+            <!-- Empty state -->
+            <div class="panel panel--empty">
+              <div class="panel__icon"><svg class="icon"><use href="#i-file"/></svg></div>
+              <h3>Your humanized text will appear here</h3>
+              <p>Paste your text, pick a writing style, and press <strong>Humanize My Text</strong>.</p>
+            </div>
+
+            <!-- Loading state (purely visual progress, not real model stages) -->
+            <div class="panel panel--loading" aria-live="polite">
+              <div class="skeleton" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="loading-text" id="loadingText">Analyzing your text...</p>
+              <p class="loading-sub"><span id="elapsed">0s</span><span id="loadingHint"></span></p>
+              <button type="button" class="link-btn" id="cancelBtn">Cancel</button>
+            </div>
+
+            <!-- Error state (shown when there is no previous result to keep) -->
+            <div class="panel panel--error">
+              <div class="panel__icon panel__icon--error"><svg class="icon"><use href="#i-alert"/></svg></div>
+              <h3>We couldn't humanize that</h3>
+              <p id="errorText">Something went wrong.</p>
+              <button type="button" class="ghost-btn" id="retryBtn">
+                <svg class="icon"><use href="#i-refresh"/></svg>Try again
+              </button>
+            </div>
+          </div>
+
+          <footer class="card__foot card__foot--output">
+            <span class="counts"><strong id="outputWordCount">0</strong>&nbsp;words</span>
+            <span class="counts counts--muted" id="outputDelta"></span>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================== How it works =========================== -->
+    <section class="how container" id="how-it-works">
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2 class="section-title">Three steps to <em>better</em> writing</h2>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num">01</span>
+          <span class="step__icon"><svg class="icon"><use href="#i-paste"/></svg></span>
+          <h3>Paste your text</h3>
+          <p>Enter up to {{ "{:,}".format(max_words) }} words.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <span class="step__icon"><svg class="icon"><use href="#i-wand"/></svg></span>
+          <h3>Humanize</h3>
+          <p>Let the {{ "local " if is_local }}AI model rewrite your content.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <span class="step__icon"><svg class="icon"><use href="#i-copy"/></svg></span>
+          <h3>Copy and use</h3>
+          <p>Get your refined text instantly.</p>
+        </li>
+      </ol>
+
+      <div class="privacy-note">
+        <span class="privacy-note__icon"><svg class="icon"><use href="#i-lock"/></svg></span>
+        <p>
+          <strong>{{ "Your text stays with you." if is_local else "Your text is never stored." }}</strong>
+          Rewordly has no accounts and no database, and it never stores what you write.
+          {% if is_local %}
+          Your text is rewritten by an AI model running locally through Ollama, so when Rewordly runs on your own computer it never leaves your machine.
+          {% else %}
+          To rewrite it, your text is sent securely to the AI provider configured for this site, which processes it and returns the result.
+          Avoid pasting passwords or other confidential information.
+          {% endif %}
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== Footer ============================== -->
+  <footer class="footer">
+    <div class="footer__inner container">
+      <div class="footer__brand">
+        <span class="brand">
+          <span class="brand__mark brand__mark--sm"><svg class="icon"><use href="#i-wand"/></svg></span>
+          <span class="brand__name">Rewordly</span>
+        </span>
+        <p>A simple AI-powered writing assistant.</p>
+      </div>
+      <ul class="footer__facts">
+        <li><svg class="icon"><use href="#i-check"/></svg>No account required.</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>{{ "Your text is processed locally through your configured AI engine." if is_local else "Your text is processed through the configured AI engine and never stored." }}</li>
+      </ul>
+      <p class="footer__copy">&copy; <span id="year"></span> Rewordly. All rights reserved.</p>
+    </div>
+  </footer>
+
+  {% if user_keys %}
+  <!-- ======================== Personal API key dialog ======================== -->
+  <dialog class="key-dialog" id="keyDialog" aria-labelledby="keyDialogTitle" aria-describedby="keyDialogDesc"
+          data-shared-key="{{ 'true' if shared_key else 'false' }}" data-provider="{{ provider_name }}">
+    <form class="key-dialog__inner" id="keyForm" method="dialog" novalidate>
+      <header class="key-dialog__head">
+        <span class="key-dialog__icon"><svg class="icon"><use href="#i-key"/></svg></span>
+        <div>
+          <h2 id="keyDialogTitle">Use your own {{ provider_name }} key</h2>
+          <p id="keyDialogDesc">
+            Rewrite with your own free API key and your own usage limits.
+            {% if shared_key %}Without one, Rewordly uses its shared key, which everyone shares.{% else %}This site has no shared key, so you'll need one to start.{% endif %}
+          </p>
+        </div>
+        <button type="button" class="key-dialog__close" id="keyClose" aria-label="Close">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </header>
+
+      {% if provider_name == "Groq" %}
+      <a class="key-dialog__get" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">
+        <span><strong>Don't have one?</strong> Create a free key at console.groq.com</span>
+        <svg class="icon"><use href="#i-external"/></svg>
+      </a>
+      {% endif %}
+
+      <label class="field-label" for="keyInput">{{ provider_name }} API key</label>
+      <div class="key-field">
+        <input type="password" id="keyInput" name="api_key" autocomplete="off" autocapitalize="off"
+               spellcheck="false" placeholder="{{ 'gsk_…' if provider_name == 'Groq' else 'Paste your API key' }}"
+               aria-describedby="keyMessage">
+        <button type="button" class="key-field__toggle" id="keyToggle" aria-label="Show key" aria-pressed="false">
+          <svg class="icon"><use href="#i-eye"/></svg>
+        </button>
+      </div>
+      <p class="key-message" id="keyMessage" role="status" aria-live="polite"></p>
+
+      <label class="check">
+        <input type="checkbox" id="keyRemember">
+        <span>Remember on this device</span>
+      </label>
+
+      <p class="key-dialog__note">
+        <svg class="icon"><use href="#i-lock"/></svg>
+        <span>Your key is kept only in this browser, and only for this tab unless you tick “Remember”. It's sent with your requests to {{ provider_name }} through Rewordly and is never saved or logged on the server.</span>
+      </p>
+
+      <footer class="key-dialog__foot">
+        <button type="button" class="ghost-btn ghost-btn--danger" id="keyRemove" hidden>Remove key</button>
+        <span class="key-dialog__spacer"></span>
+        <button type="button" class="ghost-btn" id="keyCancel">Cancel</button>
+        <button type="submit" class="primary-btn" id="keySave">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="keySaveLabel">Save &amp; verify</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+  {% endif %}
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/js/script.js?v={{ asset_version }}"></script>
+</body>
+</html>
